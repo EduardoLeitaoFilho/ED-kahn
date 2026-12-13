@@ -1,8 +1,6 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include "Grafo.h"
-
 
 struct grafo {
     int eh_ponderado;
@@ -12,8 +10,6 @@ struct grafo {
     float **pesos;
     int *grau;
 };
-
-
 
 Grafo* cria_Grafo(int nro_vert, int grau_max, int eh_ponderado) {
     Grafo *gr;
@@ -29,7 +25,6 @@ Grafo* cria_Grafo(int nro_vert, int grau_max, int eh_ponderado) {
     gr->arestas = NULL;
     gr->pesos = NULL;
 
-
     gr->grau = (int*) calloc(nro_vert, sizeof(int));
     if (gr->grau == NULL) {
         free(gr);
@@ -44,7 +39,7 @@ Grafo* cria_Grafo(int nro_vert, int grau_max, int eh_ponderado) {
     for (v = 0; v < nro_vert; v++) {
         gr->arestas[v] = (int*) malloc(grau_max * sizeof(int));
         if (gr->arestas[v] == NULL) {
-            libera_Grafo(gr);  
+            libera_Grafo(gr);
             return NULL;
         }
     }
@@ -72,7 +67,7 @@ void libera_Grafo(Grafo* gr) {
         return;
     if (gr->arestas != NULL) {
         for (v = 0; v < gr->nro_vert; v++)
-            free(gr->arestas[v]);     
+            free(gr->arestas[v]);
         free(gr->arestas);
     }
     if (gr->pesos != NULL) {
@@ -81,9 +76,8 @@ void libera_Grafo(Grafo* gr) {
         free(gr->pesos);
     }
     free(gr->grau);
-    free(gr);                        
+    free(gr);
 }
-
 
 int insereAresta(Grafo* gr, int orig, int dest, int eh_digrafo, float peso) {
     if (gr == NULL)
@@ -92,13 +86,12 @@ int insereAresta(Grafo* gr, int orig, int dest, int eh_digrafo, float peso) {
         return 0;
     if (dest < 0 || dest >= gr->nro_vert)
         return 0;
-    if (gr->grau[orig] == gr->grau_max)     
+    if (gr->grau[orig] == gr->grau_max)
         return 0;
     gr->arestas[orig][gr->grau[orig]] = dest;
     if (gr->eh_ponderado)
         gr->pesos[orig][gr->grau[orig]] = peso;
     gr->grau[orig]++;
-
 
     if (eh_digrafo == 0)
         insereAresta(gr, dest, orig, 1, peso);
@@ -116,7 +109,7 @@ int removeAresta(Grafo* gr, int orig, int dest, int eh_digrafo) {
 
     while (i < gr->grau[orig] && gr->arestas[orig][i] != dest)
         i++;
-    if (i == gr->grau[orig])                
+    if (i == gr->grau[orig])
         return 0;
 
     gr->grau[orig]--;
@@ -128,7 +121,6 @@ int removeAresta(Grafo* gr, int orig, int dest, int eh_digrafo) {
         removeAresta(gr, dest, orig, 1);
     return 1;
 }
-
 
 void imprime_Grafo(Grafo* gr) {
     int v, i;
@@ -146,11 +138,10 @@ void imprime_Grafo(Grafo* gr) {
     }
 }
 
-
 static void visita(Grafo* gr, int u, int* visitado, int* ordem, int* cont) {
     int i, w;
     visitado[u] = 1;
-    ordem[*cont] = u;           /* imprime u */
+    ordem[*cont] = u;
     (*cont)++;
     for (i = 0; i < gr->grau[u]; i++) {
         w = gr->arestas[u][i];
@@ -163,14 +154,13 @@ int buscaProfundidade_Grafo(Grafo* gr, int ini, int* ordem) {
     int *visitado, cont = 0;
     if (gr == NULL || ini < 0 || ini >= gr->nro_vert)
         return -1;
-    visitado = (int*) calloc(gr->nro_vert, sizeof(int));   
+    visitado = (int*) calloc(gr->nro_vert, sizeof(int));
     if (visitado == NULL)
         return -1;
     visita(gr, ini, visitado, ordem, &cont);
     free(visitado);
     return cont;
 }
-
 
 int buscaProfundidadeIterativa_Grafo(Grafo* gr, int ini, int* ordem) {
     int *visitado, *pilha;
@@ -185,25 +175,23 @@ int buscaProfundidadeIterativa_Grafo(Grafo* gr, int ini, int* ordem) {
         free(pilha);
         return -1;
     }
-    pilha[topo++] = ini;                          
-    while (topo > 0) {                            
-        u = pilha[--topo];                        
+    pilha[topo++] = ini;
+    while (topo > 0) {
+        u = pilha[--topo];
         if (visitado[u])
-            continue;                             
+            continue;
         visitado[u] = 1;
         ordem[cont++] = u;
         for (i = gr->grau[u] - 1; i >= 0; i--) {
             w = gr->arestas[u][i];
             if (!visitado[w])
-                pilha[topo++] = w;               
+                pilha[topo++] = w;
         }
     }
     free(pilha);
     free(visitado);
     return cont;
 }
-
-
 
 int buscaLargura_Grafo(Grafo* gr, int ini, int* ordem, int* dist, int* ant) {
     int *visitado, *fila;
@@ -218,22 +206,22 @@ int buscaLargura_Grafo(Grafo* gr, int ini, int* ordem, int* dist, int* ant) {
         return -1;
     }
     for (v = 0; v < gr->nro_vert; v++) {
-        dist[v] = -1;                             
+        dist[v] = -1;
         ant[v] = -1;
     }
     visitado[ini] = 1;
     dist[ini] = 0;
-    fila[final++] = ini;                          
-    while (inicio < final) {                      
-        u = fila[inicio++];                       
+    fila[final++] = ini;
+    while (inicio < final) {
+        u = fila[inicio++];
         ordem[cont++] = u;
         for (i = 0; i < gr->grau[u]; i++) {
             w = gr->arestas[u][i];
             if (!visitado[w]) {
-                visitado[w] = 1;                 
+                visitado[w] = 1;
                 dist[w] = dist[u] + 1;
                 ant[w] = u;
-                fila[final++] = w;                
+                fila[final++] = w;
             }
         }
     }
@@ -250,10 +238,89 @@ void imprimeCaminho(int* ant, int v) {
     printf("%d", v);
 }
 
-
-
 int ordenacaoTopologica_Grafo(Grafo* gr, int* ordem) {
-    (void) gr;
-    (void) ordem;
-    return -1;
+    int *grau_ent, *fila;
+    int inicio = 0, final = 0, cont = 0, u, i, w, v;
+
+    if (gr == NULL || ordem == NULL)
+        return -1;
+
+    grau_ent = (int*) calloc(gr->nro_vert, sizeof(int));
+    fila = (int*) malloc(gr->nro_vert * sizeof(int));
+    if (grau_ent == NULL || fila == NULL) {
+        free(grau_ent);
+        free(fila);
+        return -1;
+    }
+
+    for (u = 0; u < gr->nro_vert; u++) {
+        for (i = 0; i < gr->grau[u]; i++) {
+            w = gr->arestas[u][i];
+            grau_ent[w]++;
+        }
+    }
+
+    for (v = 0; v < gr->nro_vert; v++) {
+        if (grau_ent[v] == 0)
+            fila[final++] = v;
+    }
+
+    while (inicio < final) {
+        u = fila[inicio++];
+        ordem[cont++] = u;
+        for (i = 0; i < gr->grau[u]; i++) {
+            w = gr->arestas[u][i];
+            grau_ent[w]--;
+            if (grau_ent[w] == 0)
+                fila[final++] = w;
+        }
+    }
+
+    free(fila);
+    free(grau_ent);
+    return cont;
+}
+
+int ordenacaoTopologicaTrancados_Grafo(Grafo* gr, const int* trancado, int* ordem, int* qtd_ordenados) {
+    int *grau_ent, *fila;
+    int inicio = 0, final = 0, cont = 0, u, i, w, v;
+
+    if (gr == NULL || trancado == NULL || ordem == NULL || qtd_ordenados == NULL)
+        return -1;
+
+    grau_ent = (int*) calloc(gr->nro_vert, sizeof(int));
+    fila = (int*) malloc(gr->nro_vert * sizeof(int));
+    if (grau_ent == NULL || fila == NULL) {
+        free(grau_ent);
+        free(fila);
+        return -1;
+    }
+
+    for (u = 0; u < gr->nro_vert; u++) {
+        for (i = 0; i < gr->grau[u]; i++) {
+            w = gr->arestas[u][i];
+            grau_ent[w]++;
+        }
+    }
+
+    for (v = 0; v < gr->nro_vert; v++) {
+        if (grau_ent[v] == 0 && !trancado[v])
+            fila[final++] = v;
+    }
+
+    while (inicio < final) {
+        u = fila[inicio++];
+        ordem[cont++] = u;
+        for (i = 0; i < gr->grau[u]; i++) {
+            w = gr->arestas[u][i];
+            grau_ent[w]--;
+            if (grau_ent[w] == 0 && !trancado[w])
+                fila[final++] = w;
+        }
+    }
+
+    *qtd_ordenados = cont;
+    free(fila);
+    free(grau_ent);
+    return 1;
 }
